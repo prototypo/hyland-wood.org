@@ -28,10 +28,13 @@
   function show() {
     const it = items[i], s = saved[it.row] || {};
     $("q").textContent = it.question;
+    const wikiOk = /^https:\/\/en\.wikipedia\.org\/wiki\//.test(it.wiki || "");   // only ever link to Wikipedia
+    $("wiki").parentElement.hidden = !wikiOk;
+    if (wikiOk) $("wiki").href = it.wiki;
     $("a").textContent = it.answer;                                   // plain text only: answers are never parsed as HTML
     radios("type").forEach((x) => (x.checked = x.value === s.type));
     radios("acc").forEach((x) => (x.checked = x.value === s.acc));
-    $("acc").disabled = s.type !== "answers";
+    $("acc").disabled = $("acc").hidden = s.type !== "answers";
     $("notes").value = s.notes || "";
     $("pos").textContent = "Answer " + (i + 1) + " of " + items.length;
     const n = done();
@@ -41,7 +44,7 @@
     $("prev").disabled = i === 0; $("next").disabled = i === items.length - 1;
     $("q").focus?.();
   }
-  radios("type").forEach((x) => x.addEventListener("change", () => { $("acc").disabled = pick("type") !== "answers"; store(); show(); }));
+  radios("type").forEach((x) => x.addEventListener("change", () => { $("acc").disabled = $("acc").hidden = pick("type") !== "answers"; store(); show(); }));
   radios("acc").forEach((x) => x.addEventListener("change", () => { store(); show(); }));
   $("notes").addEventListener("input", store);
   $("prev").onclick = () => { store(); i = Math.max(0, i - 1); show(); };
